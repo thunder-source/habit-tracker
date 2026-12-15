@@ -158,13 +158,22 @@ export function TodayView({ state, now, actions, ask }: Props) {
   );
 }
 
-export function Section({ title, children }: { title: string; children: React.ReactNode }) {
+/** Titled group. Single column on phones, 2-3 columns on tablet/desktop (override with `cols`). */
+export function Section({
+  title,
+  children,
+  cols = "md:grid-cols-2 xl:grid-cols-3",
+}: {
+  title: string;
+  children: React.ReactNode;
+  cols?: string;
+}) {
   return (
     <section className="space-y-3 pt-2">
       <h2 className="px-1 text-[12px] font-semibold tracking-[0.08em] text-(--muted) uppercase">
         {title}
       </h2>
-      {children}
+      <div className={`grid gap-3 ${cols}`}>{children}</div>
     </section>
   );
 }

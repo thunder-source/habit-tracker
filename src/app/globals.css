@@ -234,3 +234,7 @@
   .dark .glass { background: #1b1d33; }
 }
 
+
+/* Mobile polish: no 300ms tap delay on controls, no iOS text auto-resize */
+button, a, [role="button"], label { touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

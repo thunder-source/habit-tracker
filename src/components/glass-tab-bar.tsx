@@ -17,7 +17,7 @@ export function GlassTabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) =>
   return (
     <nav
       aria-label="Main"
-      className="glass fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-1/2 z-30 grid h-17 w-[min(440px,calc(100%-24px))] -translate-x-1/2 grid-cols-5 gap-0.5 rounded-[34px] p-1.5"
+      className="glass fixed left-3 right-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto grid h-17 max-w-md grid-cols-5 gap-0.5 rounded-[34px] p-1.5 md:right-auto md:top-4 md:bottom-4 md:left-4 md:mx-0 md:h-auto md:max-w-none md:w-56 md:flex md:flex-col md:justify-start md:gap-1 md:rounded-[28px] md:p-3"
     >
       {ITEMS.map(({ id, label, Icon }) => {
         const active = id === tab;
@@ -28,7 +28,7 @@ export function GlassTabBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) =>
             onClick={() => onChange(id)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center justify-center gap-0.5 rounded-[26px] text-[10.5px] font-semibold transition-all duration-200",
+              "touch-manipulation flex flex-col items-center justify-center gap-0.5 rounded-[26px] text-[10.5px] font-semibold transition-all duration-200 md:h-11 md:w-full md:flex-row md:justify-start md:gap-3 md:rounded-2xl md:px-4 md:text-[15px]",
               active ? "glass-pill text-(--text)" : "text-(--muted)",
             )}
           >
