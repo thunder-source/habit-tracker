@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Flame, Clock, ShieldCheck, TriangleAlert } from "lucide-react";
+import { Check, Flame, Clock, Minus, Plus, ShieldCheck, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -13,6 +13,8 @@ import {
   Habit,
   buildStreak,
   cleanSince,
+  countOn,
+  countsOf,
   fmtDuration,
   isDone,
   isSlotDone,
@@ -59,16 +61,17 @@ export function TodayView({ state, now, actions, ask }: Props) {
               return <SlotCard key={h.id} habit={h} state={state} actions={actions} />;
             }
             return (
-              <button
+              <div
                 key={h.id}
+                className={`glass flex w-full items-center gap-3 rounded-3xl p-4 ${done ? "opacity-90" : ""}`}
+              >
+              <button
                 type="button"
                 onClick={() => {
                   actions.setToday(h.id, !done);
                   if (!done) toast.success(`${h.name} done. Keep it up! 🔥`);
                 }}
-                className={`glass flex w-full items-center gap-4 rounded-3xl p-4 text-left transition-transform active:scale-[0.985] ${
-                  done ? "opacity-90" : ""
-                }`}
+                className="flex min-w-0 flex-1 items-center gap-4 text-left transition-transform active:scale-[0.985]"
               >
                 <span
                   className={`grid size-8 shrink-0 place-items-center rounded-full border transition-colors ${
@@ -101,6 +104,8 @@ export function TodayView({ state, now, actions, ask }: Props) {
                   </span>
                 </span>
               </button>
+              <CounterControl habit={h} state={state} actions={actions} />
+              </div>
             );
           })}
         </Section>
@@ -231,6 +236,47 @@ function SlotCard({ habit, state, actions }: { habit: Habit; state: AppState; ac
           );
         })}
       </div>
+      <div className="mt-3 flex justify-end">
+        <CounterControl habit={habit} state={state} actions={actions} />
+      </div>
+    </div>
+  );
+}
+
+/** "− [today] +" control to count how many times a habit was done. Undo removes today's last count. */
+function CounterControl({ habit, state, actions }: { habit: Habit; state: AppState; actions: HabitActions }) {
+  const today = countOn(state, habit.id);
+  const total = countsOf(state, habit.id).length;
+  return (
+    <div className="flex shrink-0 items-center gap-1.5">
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="size-9 rounded-xl border-white/50 bg-white/50 dark:bg-white/10"
+        aria-label={`Undo one count for ${habit.name}`}
+        disabled={today === 0}
+        onClick={() => actions.removeCount(habit.id)}
+      >
+        <Minus className="size-4" />
+      </Button>
+      <div className="min-w-[56px] text-center leading-tight">
+        <div className="text-lg font-bold tabular-nums">{today}</div>
+        <div className="text-[10px] whitespace-nowrap text-(--muted)">today · {total} total</div>
+      </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="icon"
+        className="size-9 rounded-xl border-white/50 bg-white/50 dark:bg-white/10"
+        aria-label={`Count one ${habit.name}`}
+        onClick={() => {
+          actions.addCount(habit.id);
+          toast.success(`${habit.name}: ${today + 1} today 👍`);
+        }}
+      >
+        <Plus className="size-4" />
+      </Button>
     </div>
   );
 }

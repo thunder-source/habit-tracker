@@ -19,6 +19,7 @@ export interface AppState {
   logs: Record<string, Record<string, boolean>>; // date -> habitId -> done/clean (all slots done)
   slotLogs: Record<string, Record<string, boolean>>; // date -> "habitId|HH:MM" -> done for that slot
   slips: Record<string, number[]>; // habitId -> slip timestamps
+  counts: Record<string, number[]>; // habitId -> timestamp of each counted occurrence
   // reminder key ("YYYY-MM-DD|habitId") -> when we last notified and how many times today
   nudges: Record<string, { at: number; count: number }>;
 }
@@ -27,7 +28,14 @@ export type DayStatus = "done" | "slip" | "pending" | "miss" | "none";
 
 export const DAY = 86_400_000;
 
-export const emptyState = (): AppState => ({ habits: [], logs: {}, slotLogs: {}, slips: {}, nudges: {} });
+export const emptyState = (): AppState => ({
+  habits: [],
+  logs: {},
+  slotLogs: {},
+  slips: {},
+  counts: {},
+  nudges: {},
+});
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -64,6 +72,26 @@ export function slotLabel(time: string): string {
 
 export function slipsOf(s: AppState, habitId: string): number[] {
   return s.slips[habitId] ?? [];
+}
+
+/** Timestamps of every counted occurrence for a habit. */
+export function countsOf(s: AppState, habitId: string): number[] {
+  return s.counts[habitId] ?? [];
+}
+
+/** How many times a habit was counted on one day. */
+export function countOn(s: AppState, habitId: string, date = todayStr()): number {
+  return countsOf(s, habitId).filter((t) => ymd(new Date(t)) === date).length;
+}
+
+/** Per-day counts for the given day keys (same order). */
+export function countsByDay(s: AppState, habitId: string, keys: string[]): number[] {
+  const perDay = new Map<string, number>();
+  for (const t of countsOf(s, habitId)) {
+    const k = ymd(new Date(t));
+    perDay.set(k, (perDay.get(k) ?? 0) + 1);
+  }
+  return keys.map((k) => perDay.get(k) ?? 0);
 }
 
 export function slipDaySet(s: AppState, h: Habit): Set<string> {
