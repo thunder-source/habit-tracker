@@ -10,11 +10,15 @@ import type { HabitActions } from "@/lib/store";
 import type { ConfirmRequest } from "@/components/confirm-dialog";
 import {
   AppState,
+  Habit,
   buildStreak,
   cleanSince,
   fmtDuration,
   isDone,
+  isSlotDone,
+  slotLabel,
 } from "@/lib/habits";
+import { formatTime } from "@/components/time-picker";
 
 interface Props {
   state: AppState;
@@ -51,6 +55,9 @@ export function TodayView({ state, now, actions, ask }: Props) {
         <Section title="Build">
           {builds.map((h) => {
             const done = isDone(state, h.id);
+            if (h.times.length > 1) {
+              return <SlotCard key={h.id} habit={h} state={state} actions={actions} />;
+            }
             return (
               <button
                 key={h.id}
@@ -85,10 +92,10 @@ export function TodayView({ state, now, actions, ask }: Props) {
                       <Flame className="size-3.5 text-orange-500" />
                       {buildStreak(state, h.id)} day streak
                     </span>
-                    {h.time && (
+                    {h.times.length > 0 && (
                       <span className="inline-flex items-center gap-1">
                         <Clock className="size-3.5" />
-                        {h.time}
+                        {formatTime(h.times[0])}
                       </span>
                     )}
                   </span>
@@ -175,6 +182,56 @@ export function Section({
       </h2>
       <div className={`grid gap-3 ${cols}`}>{children}</div>
     </section>
+  );
+}
+
+/** A habit with several reminder times (e.g. skin care morning + evening): one toggle per slot. */
+function SlotCard({ habit, state, actions }: { habit: Habit; state: AppState; actions: HabitActions }) {
+  const doneSlots = habit.times.filter((t) => isSlotDone(state, habit.id, t)).length;
+  const allDone = doneSlots === habit.times.length;
+  return (
+    <div className={`glass rounded-3xl p-4 ${allDone ? "opacity-90" : ""}`}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className={`truncate text-[17px] font-semibold ${allDone ? "line-through opacity-60" : ""}`}>
+            {habit.name}
+          </div>
+          <div className="mt-0.5 flex items-center gap-1 text-[13px] text-(--muted)">
+            <Flame className="size-3.5 text-orange-500" />
+            {buildStreak(state, habit.id)} day streak
+          </div>
+        </div>
+        <span className="shrink-0 text-xs font-semibold text-(--muted)">
+          {doneSlots}/{habit.times.length}
+        </span>
+      </div>
+
+      <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${habit.times.length}, minmax(0, 1fr))` }}>
+        {habit.times.map((t) => {
+          const done = isSlotDone(state, habit.id, t);
+          return (
+            <button
+              key={t}
+              type="button"
+              onClick={() => {
+                actions.setSlot(habit.id, t, !done);
+                if (!done) toast.success(`${habit.name} · ${slotLabel(t)} done 🔥`);
+              }}
+              className={`touch-manipulation flex h-12 items-center justify-center gap-2 rounded-2xl border text-sm font-semibold transition-colors ${
+                done
+                  ? "border-transparent bg-linear-to-br from-emerald-300 to-green-500 text-white shadow-[0_6px_16px_rgba(34,197,94,.35)]"
+                  : "border-white/40 bg-white/40 text-(--text) dark:bg-white/10"
+              }`}
+            >
+              {done ? <Check className="size-4" strokeWidth={3} /> : null}
+              <span className="truncate">
+                {slotLabel(t)} · {formatTime(t)}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 

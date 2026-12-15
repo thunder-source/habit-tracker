@@ -44,8 +44,8 @@ export function AppShell() {
     if (!ready || !now) return;
     const due = pendingReminders(state, now);
     if (!due.length) return;
-    due.forEach((r) => void notifyUser(r.title, r.body, r.key));
-    actions.markFired(due.map((r) => r.key));
+    due.forEach((r) => void notifyUser(r.title, r.body, r.tag));
+    actions.markNudged(due);
   }, [state, now, ready, actions]);
 
   const ask = useCallback((req: ConfirmRequest) => setConfirm(req), []);

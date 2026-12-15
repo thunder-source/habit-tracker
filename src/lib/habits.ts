@@ -6,22 +6,28 @@ export interface Habit {
   id: string;
   name: string;
   type: HabitType;
-  time: string; // "HH:MM" or ""
+  times: string[]; // reminder times "HH:MM" (e.g. morning + evening); [] = no reminder
   createdAt: number; // epoch ms
+  repeatMin?: number; // re-remind every N minutes until done; 0 or missing = once
 }
+
+/** Minutes between repeat reminders (0 = only once). */
+export const REPEAT_OPTIONS = [0, 5, 10, 15, 30, 60] as const;
 
 export interface AppState {
   habits: Habit[];
-  logs: Record<string, Record<string, boolean>>; // date -> habitId -> done/clean
+  logs: Record<string, Record<string, boolean>>; // date -> habitId -> done/clean (all slots done)
+  slotLogs: Record<string, Record<string, boolean>>; // date -> "habitId|HH:MM" -> done for that slot
   slips: Record<string, number[]>; // habitId -> slip timestamps
-  fired: Record<string, boolean>; // reminder keys already sent
+  // reminder key ("YYYY-MM-DD|habitId") -> when we last notified and how many times today
+  nudges: Record<string, { at: number; count: number }>;
 }
 
 export type DayStatus = "done" | "slip" | "pending" | "miss" | "none";
 
 export const DAY = 86_400_000;
 
-export const emptyState = (): AppState => ({ habits: [], logs: {}, slips: {}, fired: {} });
+export const emptyState = (): AppState => ({ habits: [], logs: {}, slotLogs: {}, slips: {}, nudges: {} });
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -41,6 +47,19 @@ export function dayKeys(n: number): string[] {
 
 export function isDone(s: AppState, habitId: string, date = todayStr()): boolean {
   return !!s.logs[date]?.[habitId];
+}
+
+/** Whether one reminder slot (e.g. the morning one) is done on a given day. */
+export function isSlotDone(s: AppState, habitId: string, time: string, date = todayStr()): boolean {
+  return !!s.slotLogs[date]?.[`${habitId}|${time}`];
+}
+
+/** Friendly name for a reminder slot, based on its hour. */
+export function slotLabel(time: string): string {
+  const h = Number(time.split(":")[0]);
+  if (h < 12) return "☀️ Morning";
+  if (h < 17) return "🌤 Afternoon";
+  return "🌙 Evening";
 }
 
 export function slipsOf(s: AppState, habitId: string): number[] {
