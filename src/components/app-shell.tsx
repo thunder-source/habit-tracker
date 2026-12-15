@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useHabitStore } from "@/lib/store";
 import { pendingReminders, notifyUser, notificationPermission } from "@/lib/reminders";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,16 +50,20 @@ export function AppShell() {
 
   const ask = useCallback((req: ConfirmRequest) => setConfirm(req), []);
 
+  // The content column is the scroll container, so scroll it (not the window) to the top.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const toTop = () => scrollRef.current?.scrollTo({ top: 0 });
+
   const goTo = (t: Tab) => {
     setTab(t);
     setEditingId(null);
-    window.scrollTo({ top: 0 });
+    toTop();
   };
 
   const editHabit = (id: string) => {
     setEditingId(id);
     setTab("habits");
-    window.scrollTo({ top: 0 });
+    toTop();
   };
 
   const { title, subtitle } = TITLES[tab];
@@ -73,16 +77,22 @@ export function AppShell() {
   // `now` is only read below once `ready && now` is true (client-side), so the cast is safe.
   const common = { state, now: now as Date, actions, ask };
 
+  // Layout: a full-height flex container. Phones: content scrolls above a bottom tab bar.
+  // md+: sidebar on the left, content on the right. Nothing is `fixed`, so the bar stays at the bottom on iOS.
   return (
-    // Mobile: full width with a bottom tab bar. md+: left sidebar, wider content grid.
-    <div className="app-bg min-h-dvh md:pl-64 lg:pl-72">
-      <div className="mx-auto w-full max-w-2xl lg:max-w-6xl">
-      <header className="sticky top-0 z-20 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-3 backdrop-blur-xl md:px-8 md:pt-8 md:pb-4">
-        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
-        <p className="mt-0.5 text-sm text-(--muted) md:text-base">{headerSub}</p>
-      </header>
+    <div className="app-bg flex h-dvh flex-col overflow-hidden md:flex-row">
+      <div className="order-last md:order-first">
+        <GlassTabBar tab={tab} onChange={goTo} />
+      </div>
 
-      <main className="space-y-3 px-4 pb-40 md:px-8 md:pb-12">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-2xl lg:max-w-6xl">
+          <header className="sticky top-0 z-20 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-3 backdrop-blur-xl md:px-8 md:pt-8 md:pb-4">
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+            <p className="mt-0.5 text-sm text-(--muted) md:text-base">{headerSub}</p>
+          </header>
+
+          <main className="space-y-3 px-4 pb-6 md:px-8 md:pb-12">
         {!ready || !now ? (
           <div className="space-y-3">
             <Skeleton className="glass h-24 rounded-3xl" />
@@ -111,10 +121,10 @@ export function AppShell() {
             onPermissionChange={() => setNow(new Date())}
           />
         )}
-      </main>
+          </main>
+        </div>
       </div>
 
-      <GlassTabBar tab={tab} onChange={goTo} />
       <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />
     </div>
   );
