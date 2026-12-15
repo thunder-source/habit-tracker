@@ -80,7 +80,7 @@ export function AppShell() {
   // Layout: a full-height flex container. Phones: content scrolls above a bottom tab bar.
   // md+: sidebar on the left, content on the right. Nothing is `fixed`, so the bar stays at the bottom on iOS.
   return (
-    <div className="app-bg flex h-dvh flex-col overflow-hidden md:flex-row">
+    <div className="app-bg fixed inset-0 flex flex-col overflow-hidden md:flex-row">
       <div className="order-last md:order-first">
         <GlassTabBar tab={tab} onChange={goTo} />
       </div>

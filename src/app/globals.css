@@ -171,12 +171,9 @@
 
 /* Full-screen gradient with soft colored light behind the glass */
 .app-bg {
-  position: relative;
   color: var(--text);
   background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 50%, var(--bg3) 100%);
-  background-attachment: fixed;
   overflow-x: hidden;
-  padding-bottom: env(safe-area-inset-bottom);
 }
 .app-bg::before {
   content: "";
