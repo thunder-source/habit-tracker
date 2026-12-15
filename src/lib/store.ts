@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AppState, Habit, HabitType, emptyState, todayStr, ymd } from "./habits";
+import { AppState, Habit, HabitType, emptyState, todayStr } from "./habits";
 
 const KEY = "habit-tracker-v1";
 
@@ -35,7 +35,6 @@ function migrate(raw: Partial<Omit<AppState, "habits">> & { habits: StoredHabit[
     logs: raw.logs ?? {},
     slotLogs: raw.slotLogs ?? {},
     slips: raw.slips ?? {},
-    counts: raw.counts ?? {},
     nudges: raw.nudges ?? {},
   };
 }
@@ -105,15 +104,12 @@ export function useHabitStore() {
         ) as Record<string, Record<string, T>>;
       const slips = { ...s.slips };
       delete slips[id];
-      const counts = { ...s.counts };
-      delete counts[id];
       return {
         ...s,
         habits: s.habits.filter((h) => h.id !== id),
         logs: strip(s.logs),
         slotLogs: strip(s.slotLogs),
         slips,
-        counts,
       };
     });
   }, []);
@@ -157,31 +153,6 @@ export function useHabitStore() {
     setToday(id, false);
   }, [setToday]);
 
-  /** Count one more occurrence of a habit, now. */
-  const addCount = useCallback((id: string) => {
-    setState((s) => ({
-      ...s,
-      counts: { ...s.counts, [id]: [...(s.counts[id] ?? []), Date.now()] },
-    }));
-  }, []);
-
-  /** Undo the most recent occurrence counted today. */
-  const removeCount = useCallback((id: string) => {
-    const t = todayStr();
-    setState((s) => {
-      const list = s.counts[id] ?? [];
-      let idx = -1;
-      for (let i = list.length - 1; i >= 0; i--) {
-        if (ymd(new Date(list[i])) === t) {
-          idx = i;
-          break;
-        }
-      }
-      if (idx === -1) return s;
-      return { ...s, counts: { ...s.counts, [id]: list.filter((_, i) => i !== idx) } };
-    });
-  }, []);
-
   /** Record that reminders were just shown. Keeps only today's entries. */
   const markNudged = useCallback((shown: { key: string; count: number }[]) => {
     if (!shown.length) return;
@@ -207,8 +178,6 @@ export function useHabitStore() {
       setToday,
       setSlot,
       logSlip,
-      addCount,
-      removeCount,
       markNudged,
       replaceAll,
     },

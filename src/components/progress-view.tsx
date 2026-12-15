@@ -12,9 +12,6 @@ import {
   DayStatus,
   buildStreak,
   cleanSince,
-  countOn,
-  countsByDay,
-  countsOf,
   dayKeys,
   fmtDuration,
   rangePct,
@@ -159,19 +156,6 @@ export function ProgressView({ state, now }: { state: AppState; now: Date }) {
                   <div className="text-xs text-(--muted)">
                     {h.type === "build" ? "done" : "clean"} in last {range} days
                   </div>
-                  {h.type === "build" && (
-                    <div className="mt-2 flex gap-2 text-[12px]">
-                      <span className="rounded-full border border-white/40 bg-white/40 px-2.5 py-0.5 font-semibold dark:bg-white/10">
-                        🔢 {countsOf(state, h.id).length} total
-                      </span>
-                      <span className="rounded-full border border-white/40 bg-white/40 px-2.5 py-0.5 font-semibold dark:bg-white/10">
-                        {countOn(state, h.id)} today
-                      </span>
-                      <span className="rounded-full border border-white/40 bg-white/40 px-2.5 py-0.5 font-semibold dark:bg-white/10">
-                        {countsByDay(state, h.id, keys).reduce((a, b) => a + b, 0)} in {range}d
-                      </span>
-                    </div>
-                  )}
                 </div>
 
                 <ChartContainer config={config} className="aspect-auto h-14 w-full">

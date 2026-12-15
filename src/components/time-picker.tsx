@@ -70,8 +70,9 @@ export function TimePicker({ id, value, onChange, placeholder = "Set time" }: Ti
       </PopoverTrigger>
 
       <PopoverContent
-        align="start"
-        className="glass w-auto gap-3 rounded-3xl border-white/40 p-3"
+        align="center"
+        sideOffset={8}
+        className="glass w-[min(17rem,calc(100vw-2rem))] gap-3 rounded-3xl border-white/40 p-3"
       >
         <div className="grid grid-cols-[1fr_1fr_0.8fr] gap-2">
           <Column
