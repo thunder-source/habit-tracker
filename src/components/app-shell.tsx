@@ -74,13 +74,15 @@ export function AppShell() {
   const common = { state, now: now as Date, actions, ask };
 
   return (
-    <div className="app-bg min-h-dvh">
-      <header className="sticky top-0 z-20 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-3 backdrop-blur-xl">
-        <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-        <p className="mt-0.5 text-sm text-(--muted)">{headerSub}</p>
+    // Mobile: full width with a bottom tab bar. md+: left sidebar, wider content grid.
+    <div className="app-bg min-h-dvh md:pl-64 lg:pl-72">
+      <div className="mx-auto w-full max-w-2xl lg:max-w-6xl">
+      <header className="sticky top-0 z-20 px-5 pt-[calc(env(safe-area-inset-top)+18px)] pb-3 backdrop-blur-xl md:px-8 md:pt-8 md:pb-4">
+        <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{title}</h1>
+        <p className="mt-0.5 text-sm text-(--muted) md:text-base">{headerSub}</p>
       </header>
 
-      <main className="mx-auto max-w-2xl space-y-3 px-4 pb-40">
+      <main className="space-y-3 px-4 pb-40 md:px-8 md:pb-12">
         {!ready || !now ? (
           <div className="space-y-3">
             <Skeleton className="glass h-24 rounded-3xl" />
@@ -110,6 +112,7 @@ export function AppShell() {
           />
         )}
       </main>
+      </div>
 
       <GlassTabBar tab={tab} onChange={goTo} />
       <ConfirmDialog request={confirm} onClose={() => setConfirm(null)} />

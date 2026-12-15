@@ -32,8 +32,9 @@ export function HabitsView({ state, actions, ask, editingId, onEdit, onDoneEditi
   const editing = state.habits.find((h) => h.id === editingId) ?? null;
 
   return (
-    <div className="space-y-3">
+    <div className="grid items-start gap-3 lg:grid-cols-[380px_minmax(0,1fr)] lg:gap-6">
       {/* key forces a fresh form when switching between habits */}
+      <div className="lg:sticky lg:top-28">
       <HabitForm
         key={editing?.id ?? "new"}
         editing={editing}
@@ -49,8 +50,9 @@ export function HabitsView({ state, actions, ask, editingId, onEdit, onDoneEditi
         }}
         onCancel={onDoneEditing}
       />
+      </div>
 
-      <Section title="Your habits">
+      <Section title="Your habits" cols="">
         {!state.habits.length && <p className="px-1 text-(--muted)">Nothing yet.</p>}
         {state.habits.map((h) => (
           <Card key={h.id} className="glass flex-row items-center gap-3 rounded-3xl border-0 p-4">
